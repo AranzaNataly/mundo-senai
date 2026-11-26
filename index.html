@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mundo SENAI 2026 · Máquinas Virtuais com Batocera</title>
+<meta name="description" content="Registro da apresentação sobre Máquinas Virtuais e Batocera no Mundo SENAI 2026 — Informática para Internet, SENAI Varginha/MG.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ============ CORES (troque aqui se quiser) ============ */
+:root{
+  --ceu:#5c94fc; --ceu-claro:#9cc4ff; --grama:#3cb043; --grama-esc:#1e7a2a;
+  --terra:#c84c0c; --terra-esc:#7a2e08; --ouro:#fcbc3c; --ouro-esc:#c87c00;
+  --tijolo:#d0583a; --vermelho:#e52521; --creme:#fff6e0; --tinta:#1a1a2e;
+  --xp-azul:#0a4fd8; --xp-azul2:#3a8cff; --xp-cinza:#ece9d8; --verde-cano:#2fa83a;
+  --pixel:'Press Start 2P', monospace; --texto:'VT323', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--texto);font-size:22px;line-height:1.35;color:var(--tinta);
+  background:var(--ceu);overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+.px{image-rendering:pixelated;shape-rendering:crispEdges}
+
+/* ============ NUVENS ANIMADAS ============ */
+.nuvens{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.nuvem{position:absolute;width:140px;animation:voar linear infinite}
+.nuvem:nth-child(1){top:6%;animation-duration:60s;left:-160px}
+.nuvem:nth-child(2){top:22%;width:100px;animation-duration:85s;animation-delay:-30s;left:-160px}
+.nuvem:nth-child(3){top:45%;width:180px;animation-duration:110s;animation-delay:-70s;left:-200px}
+@keyframes voar{to{transform:translateX(calc(100vw + 400px))}}
+
+/* ============ BARRA SUPERIOR (estilo HUD) ============ */
+.hud{position:sticky;top:0;z-index:50;background:var(--tinta);color:var(--creme);
+  font-family:var(--pixel);font-size:10px;display:flex;justify-content:space-between;
+  align-items:center;gap:12px;padding:10px 18px;border-bottom:4px solid #000}
+.hud nav{display:flex;gap:16px;flex-wrap:wrap}
+.hud a{text-decoration:none}
+.hud a:hover{color:var(--ouro)}
+.hud .moedas{display:flex;align-items:center;gap:6px;color:var(--ouro);white-space:nowrap}
+.hud .moedas svg{width:14px;animation:girar 1s steps(4) infinite}
+@keyframes girar{50%{transform:scaleX(.2)}}
+
+/* ============ JANELA RETRÔ ============ */
+.janela{background:var(--creme);border:4px solid var(--tinta);box-shadow:8px 8px 0 var(--tinta);
+  position:relative;min-width:0;max-width:100%}
+.janela-topo{background:linear-gradient(180deg,var(--xp-azul2),var(--xp-azul));color:#fff;
+  font-family:var(--pixel);font-size:10px;padding:8px 10px;display:flex;justify-content:space-between;
+  align-items:center;border-bottom:4px solid var(--tinta);gap:8px}
+.janela-topo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.botoes{display:flex;gap:4px;flex-shrink:0}
+.botoes i{width:16px;height:16px;background:var(--xp-cinza);border:2px solid var(--tinta);display:block;
+  font-style:normal;font-size:8px;line-height:12px;text-align:center;color:var(--tinta)}
+.botoes i:last-child{background:var(--vermelho);color:#fff}
+.janela-corpo{padding:22px}
+.menu-xp{display:flex;flex-wrap:wrap;gap:16px;font-size:18px;padding:2px 12px;border-bottom:2px solid var(--tinta);background:var(--xp-cinza)}
+.menu-xp u{text-decoration:underline}
+
+/* ============ ESTRUTURA ============ */
+section{position:relative;padding:90px 20px}
+.container{max-width:1150px;margin:0 auto;position:relative;z-index:2}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.duas > *{min-width:0}
+h2{font-family:var(--pixel);font-size:clamp(18px,3vw,28px);line-height:1.4;margin-bottom:20px;
+  color:var(--ouro);text-shadow:3px 3px 0 var(--terra-esc),-2px -2px 0 var(--tinta),2px -2px 0 var(--tinta),-2px 2px 0 var(--tinta),2px 2px 0 var(--tinta)}
+.etiqueta{display:inline-block;font-family:var(--pixel);font-size:10px;background:var(--vermelho);color:#fff;
+  padding:6px 10px;border:3px solid var(--tinta);margin-bottom:16px;transform:rotate(-2deg)}
+p+p{margin-top:12px}
+
+/* espaço reservado para foto */
+.foto-vaga{aspect-ratio:4/3;background:repeating-linear-gradient(45deg,var(--ceu-claro) 0 14px,#bcd8ff 14px 28px);
+  display:grid;place-items:center;text-align:center;font-family:var(--pixel);font-size:10px;color:var(--xp-azul);
+  padding:20px;border:3px dashed var(--xp-azul)}
+.foto-real{width:100%;aspect-ratio:4/3;object-fit:cover;border:3px solid var(--tinta)}
+.foto-logo{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border:3px solid var(--tinta);padding:14px}
+.video-real{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--tinta);border:3px solid var(--tinta)}
+
+/* ============ HERO ============ */
+.hero{min-height:calc(100vh - 44px);padding-top:60px;padding-bottom:180px;
+  background:linear-gradient(180deg,var(--ceu) 0%,var(--ceu-claro) 100%)}
+.hero .duas{grid-template-columns:1fr 1.1fr}
+.titulo{font-family:var(--pixel);font-size:clamp(34px,6.4vw,76px);line-height:1.1;color:var(--ouro);
+  text-shadow:0 6px 0 var(--ouro-esc),0 10px 0 var(--terra-esc),-4px 0 0 var(--tinta),4px 0 0 var(--tinta),0 -4px 0 var(--tinta),0 14px 0 var(--tinta)}
+.titulo .ano{display:block;font-size:.35em;color:#fff;text-shadow:3px 3px 0 var(--tinta);margin-top:18px}
+.subtitulo{display:inline-block;margin-top:34px;font-family:var(--pixel);font-size:clamp(14px,2.3vw,24px);
+  background:var(--verde-cano);color:#fff;padding:14px 18px;border:4px solid var(--tinta);
+  box-shadow:6px 6px 0 var(--tinta);text-shadow:2px 2px 0 var(--grama-esc);transform:rotate(-1.5deg)}
+.subtitulo small{display:block;font-size:.55em;margin-top:8px;color:var(--creme)}
+.curso{margin-top:22px;font-size:22px;background:rgba(255,255,255,.6);display:inline-block;padding:4px 10px;border:2px solid var(--tinta)}
+.equipe{margin-top:28px}
+.equipe h3{font-family:var(--pixel);font-size:10px;margin-bottom:12px}
+.jogadores{display:flex;flex-wrap:wrap;gap:10px}
+.jogador{display:flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--tinta);
+  padding:4px 10px 4px 4px;font-size:22px;box-shadow:3px 3px 0 var(--tinta);transition:transform .15s}
+.jogador:hover{transform:translateY(-4px)}
+.jogador b{width:24px;height:24px;display:grid;place-items:center;font-family:var(--pixel);font-size:9px;
+  color:#fff;background:var(--vermelho);border:2px solid var(--tinta)}
+.jogador:nth-child(2n) b{background:var(--verde-cano)}
+.jogador:nth-child(3n) b{background:var(--xp-azul)}
+.foto-grupo{transform:rotate(-2deg)}
+.bloco-flutuante{position:absolute;width:56px;animation:pular 1.6s ease-in-out infinite}
+@keyframes pular{50%{transform:translateY(-14px)}}
+.chao{position:absolute;left:0;right:0;bottom:0;height:120px;z-index:1;
+  background:
+   linear-gradient(var(--grama) 0 22px,var(--grama-esc) 22px 28px,transparent 28px),
+   repeating-linear-gradient(90deg,transparent 0 30px,rgba(0,0,0,.12) 30px 34px),
+   radial-gradient(var(--ouro-esc) 3px,transparent 4px) 0 40px/38px 30px,
+   var(--terra)}
+.cano{position:absolute;bottom:110px;z-index:1;width:90px}
+.cogumelo{position:absolute;bottom:116px;z-index:1;width:44px;animation:andar 14s linear infinite}
+@keyframes andar{0%{left:10%}50%{left:60%}100%{left:10%}}
+
+/* ============ SOBRE (tijolos) ============ */
+.sobre{background:var(--ceu-claro)}
+.sobre .lista-ico{list-style:none;margin-top:16px;display:grid;gap:8px}
+.sobre .lista-ico li::before{content:"▶ ";color:var(--vermelho)}
+.logo-vaga{aspect-ratio:1;max-width:420px;margin:0 auto}
+
+/* ============ APRESENTAÇÃO ============ */
+.apresentacao{background:
+  linear-gradient(rgba(0,0,0,.15) 2px,transparent 2px) 0 0/60px 30px,
+  linear-gradient(90deg,rgba(0,0,0,.15) 2px,transparent 2px) 0 0/60px 60px,
+  var(--tijolo);border-top:6px solid var(--tinta);border-bottom:6px solid var(--tinta)}
+.carrossel{position:relative}
+.trilho{overflow:hidden;min-width:0}
+.slides{display:flex;min-width:100%;transition:transform .45s cubic-bezier(.6,0,.3,1)}
+.slide{min-width:100%;max-width:100%}
+.slide figcaption{font-size:20px;padding:10px 4px 0}
+.setas{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.seta{width:52px;height:52px;background:var(--ouro);border:4px solid var(--tinta);box-shadow:4px 4px 0 var(--tinta);
+  font-family:var(--pixel);font-size:16px;cursor:pointer;color:var(--tinta)}
+.seta:active{transform:translate(4px,4px);box-shadow:none}
+.pontos{display:flex;gap:8px}
+.pontos button{width:14px;height:14px;border:2px solid var(--tinta);background:#fff;cursor:pointer}
+.pontos button.ativo{background:var(--vermelho)}
+.topicos{display:grid;gap:12px;margin:16px 0 24px}
+.topico{display:flex;gap:12px;align-items:flex-start;background:#fff;border:3px solid var(--tinta);padding:10px 12px}
+.topico svg{width:32px;flex-shrink:0}
+.topico strong{font-family:var(--pixel);font-size:10px;display:block;margin-bottom:4px}
+.btn-start{display:inline-flex;align-items:center;gap:12px;font-family:var(--pixel);font-size:13px;text-decoration:none;
+  background:var(--verde-cano);color:#fff;padding:16px 22px;border:4px solid var(--tinta);box-shadow:6px 6px 0 var(--tinta);
+  text-shadow:2px 2px 0 var(--grama-esc);transition:transform .1s}
+.btn-start:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--tinta)}
+.btn-start:active{transform:translate(6px,6px);box-shadow:none}
+.pisca{animation:pisca 1s steps(2) infinite}
+@keyframes pisca{50%{opacity:0}}
+
+/* ============ COMENTÁRIOS ============ */
+.comentarios{background:var(--ceu);padding-bottom:150px}
+.comentarios h2{text-align:center}
+.comentarios .intro{text-align:center;color:#fff;text-shadow:2px 2px 0 var(--tinta);margin-bottom:40px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.balao{background:#fff;border:4px solid var(--tinta);padding:20px;position:relative;box-shadow:6px 6px 0 var(--tinta)}
+.balao:nth-child(2){transform:translateY(24px) rotate(1deg)}
+.balao:nth-child(1){transform:rotate(-1deg)}
+.balao::after{content:"";position:absolute;bottom:-22px;left:30px;width:22px;height:22px;background:#fff;
+  border-right:4px solid var(--tinta);border-bottom:4px solid var(--tinta);transform:skewY(40deg)}
+.balao .estrelas{color:var(--ouro);font-size:24px;letter-spacing:2px;-webkit-text-stroke:1px var(--tinta)}
+.balao .quem{margin-top:14px;font-family:var(--pixel);font-size:9px;color:var(--xp-azul)}
+.mudaria{margin-top:70px}
+.comentarios .chao{height:90px}
+
+/* ============ RODAPÉ ============ */
+footer{background:var(--terra-esc);color:var(--creme);padding:50px 20px 30px;border-top:6px solid var(--tinta)}
+footer h2{color:var(--ouro);text-align:center}
+.creditos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:20px}
+.credito{background:var(--tinta);border:3px solid #000;padding:14px;box-shadow:4px 4px 0 #000}
+.credito h3{font-family:var(--pixel);font-size:11px;color:var(--ouro);margin-bottom:10px}
+.credito a{display:flex;align-items:center;gap:8px;text-decoration:none;font-size:20px;padding:2px 0}
+.credito a:hover{color:var(--ouro)}
+.credito svg{width:18px;height:18px;fill:currentColor;flex-shrink:0}
+.fim{text-align:center;margin-top:36px;font-family:var(--pixel);font-size:9px;line-height:2;opacity:.8}
+
+/* ============ RESPONSIVO ============ */
+@media (max-width:900px){
+  .duas,.hero .duas{grid-template-columns:1fr;gap:36px}
+  .sobre .duas > :first-child{order:2}
+  .apresentacao .texto{order:-1}
+  .cards{grid-template-columns:1fr}
+  .balao:nth-child(n){transform:none}
+  .hud nav{display:none}
+}
+@media (max-width:520px){
+  body{font-size:20px}
+  section{padding:60px 16px}
+  .janela-corpo{padding:16px}
+  .cano{width:60px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== SPRITES EM PIXEL ART (reutilizados com <use>) ===== -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="moeda" viewBox="0 0 8 10" class="px">
+      <rect x="2" y="0" width="4" height="1" fill="#1a1a2e"/><rect x="1" y="1" width="1" height="1" fill="#1a1a2e"/><rect x="6" y="1" width="1" height="1" fill="#1a1a2e"/>
+      <rect x="0" y="2" width="1" height="6" fill="#1a1a2e"/><rect x="7" y="2" width="1" height="6" fill="#1a1a2e"/>
+      <rect x="1" y="8" width="1" height="1" fill="#1a1a2e"/><rect x="6" y="8" width="1" height="1" fill="#1a1a2e"/><rect x="2" y="9" width="4" height="1" fill="#1a1a2e"/>
+      <rect x="2" y="1" width="4" height="8" fill="#fcbc3c"/><rect x="1" y="2" width="6" height="6" fill="#fcbc3c"/>
+      <rect x="2" y="2" width="1" height="3" fill="#fff6e0"/><rect x="4" y="2" width="1" height="6" fill="#c87c00"/>
+    </symbol>
+    <symbol id="bloco" viewBox="0 0 16 16" class="px">
+      <rect width="16" height="16" fill="#1a1a2e"/><rect x="1" y="1" width="14" height="14" fill="#fcbc3c"/>
+      <rect x="1" y="14" width="14" height="1" fill="#c84c0c"/><rect x="14" y="1" width="1" height="14" fill="#c84c0c"/>
+      <rect x="2" y="2" width="1" height="1" fill="#c84c0c"/><rect x="12" y="2" width="1" height="1" fill="#c84c0c"/>
+      <rect x="2" y="12" width="1" height="1" fill="#c84c0c"/><rect x="12" y="12" width="1" height="1" fill="#c84c0c"/>
+      <rect x="5" y="3" width="5" height="2" fill="#7a2e08"/><rect x="4" y="4" width="2" height="2" fill="#7a2e08"/><rect x="9" y="4" width="2" height="4" fill="#7a2e08"/>
+      <rect x="7" y="7" width="3" height="2" fill="#7a2e08"/><rect x="7" y="9" width="2" height="1" fill="#7a2e08"/><rect x="7" y="11" width="2" height="2" fill="#7a2e08"/>
+    </symbol>
+    <symbol id="cogumelo" viewBox="0 0 16 16" class="px">
+      <rect x="5" y="0" width="6" height="1" fill="#1a1a2e"/><rect x="3" y="1" width="10" height="1" fill="#1a1a2e"/><rect x="2" y="2" width="12" height="1" fill="#1a1a2e"/>
+      <rect x="1" y="3" width="14" height="6" fill="#1a1a2e"/><rect x="0" y="5" width="16" height="4" fill="#1a1a2e"/>
+      <rect x="5" y="1" width="6" height="1" fill="#e52521"/><rect x="3" y="2" width="10" height="1" fill="#e52521"/><rect x="2" y="3" width="12" height="5" fill="#e52521"/><rect x="1" y="5" width="14" height="3" fill="#e52521"/>
+      <rect x="6" y="2" width="4" height="3" fill="#fff"/><rect x="2" y="5" width="3" height="3" fill="#fff"/><rect x="11" y="5" width="3" height="3" fill="#fff"/>
+      <rect x="3" y="9" width="10" height="6" fill="#1a1a2e"/><rect x="4" y="9" width="8" height="5" fill="#fff6e0"/>
+      <rect x="6" y="10" width="1" height="2" fill="#1a1a2e"/><rect x="9" y="10" width="1" height="2" fill="#1a1a2e"/>
+    </symbol>
+    <symbol id="cano" viewBox="0 0 32 32" class="px">
+      <rect x="0" y="0" width="32" height="10" fill="#1a1a2e"/><rect x="2" y="2" width="28" height="6" fill="#2fa83a"/>
+      <rect x="5" y="2" width="3" height="6" fill="#9be36b"/><rect x="24" y="2" width="4" height="6" fill="#1e7a2a"/>
+      <rect x="3" y="10" width="26" height="22" fill="#1a1a2e"/><rect x="5" y="10" width="22" height="22" fill="#2fa83a"/>
+      <rect x="8" y="10" width="3" height="22" fill="#9be36b"/><rect x="22" y="10" width="4" height="22" fill="#1e7a2a"/>
+    </symbol>
+    <symbol id="nuvem" viewBox="0 0 32 14" class="px">
+      <rect x="8" y="0" width="8" height="2" fill="#1a1a2e"/><rect x="6" y="2" width="2" height="2" fill="#1a1a2e"/><rect x="16" y="2" width="6" height="2" fill="#1a1a2e"/>
+      <rect x="4" y="4" width="2" height="2" fill="#1a1a2e"/><rect x="22" y="4" width="4" height="2" fill="#1a1a2e"/>
+      <rect x="2" y="6" width="2" height="2" fill="#1a1a2e"/><rect x="26" y="6" width="2" height="2" fill="#1a1a2e"/>
+      <rect x="0" y="8" width="2" height="4" fill="#1a1a2e"/><rect x="28" y="8" width="2" height="4" fill="#1a1a2e"/><rect x="2" y="12" width="26" height="2" fill="#1a1a2e"/>
+      <rect x="8" y="2" width="8" height="2" fill="#fff"/><rect x="6" y="4" width="16" height="2" fill="#fff"/><rect x="4" y="6" width="22" height="2" fill="#fff"/><rect x="2" y="8" width="26" height="4" fill="#fff"/>
+      <rect x="22" y="6" width="4" height="2" fill="#fff"/><rect x="4" y="10" width="24" height="2" fill="#bcd8ff"/>
+    </symbol>
+    <symbol id="estrela" viewBox="0 0 16 16" class="px">
+      <rect x="7" y="0" width="2" height="4" fill="#1a1a2e"/><rect x="0" y="5" width="16" height="2" fill="#1a1a2e"/>
+      <rect x="2" y="7" width="12" height="3" fill="#1a1a2e"/><rect x="3" y="10" width="10" height="3" fill="#1a1a2e"/><rect x="2" y="13" width="4" height="3" fill="#1a1a2e"/><rect x="10" y="13" width="4" height="3" fill="#1a1a2e"/>
+      <rect x="7" y="1" width="2" height="5" fill="#fcbc3c"/><rect x="1" y="6" width="14" height="1" fill="#fcbc3c"/><rect x="3" y="7" width="10" height="3" fill="#fcbc3c"/>
+      <rect x="4" y="10" width="8" height="3" fill="#fcbc3c"/><rect x="3" y="13" width="2" height="2" fill="#fcbc3c"/><rect x="11" y="13" width="2" height="2" fill="#fcbc3c"/>
+      <rect x="6" y="8" width="1" height="2" fill="#1a1a2e"/><rect x="9" y="8" width="1" height="2" fill="#1a1a2e"/>
+    </symbol>
+    <symbol id="monitor" viewBox="0 0 16 16" class="px">
+      <rect x="0" y="0" width="16" height="12" fill="#1a1a2e"/><rect x="1" y="1" width="14" height="10" fill="#ece9d8"/>
+      <rect x="2" y="2" width="12" height="7" fill="#0a4fd8"/><rect x="3" y="3" width="4" height="1" fill="#fff"/><rect x="3" y="5" width="7" height="1" fill="#9cc4ff"/>
+      <rect x="6" y="12" width="4" height="2" fill="#1a1a2e"/><rect x="3" y="14" width="10" height="2" fill="#1a1a2e"/>
+    </symbol>
+    <symbol id="controle" viewBox="0 0 16 16" class="px">
+      <rect x="0" y="4" width="16" height="9" fill="#1a1a2e"/><rect x="1" y="5" width="14" height="7" fill="#e52521"/>
+      <rect x="3" y="6" width="2" height="5" fill="#1a1a2e"/><rect x="2" y="7" width="4" height="3" fill="#1a1a2e"/>
+      <rect x="10" y="6" width="2" height="2" fill="#fcbc3c"/><rect x="12" y="8" width="2" height="2" fill="#2fa83a"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ===== HUD / MENU ===== -->
+<header class="hud">
+  <div>MUNDO SENAI · 2026</div>
+  <nav>
+    <a href="#sobre">O EVENTO</a>
+    <a href="#apresentacao">A FASE</a>
+    <a href="#comentarios">PLACAR</a>
+    <a href="#equipe">CRÉDITOS</a>
+  </nav>
+  <div class="moedas"><svg viewBox="0 0 8 10"><use href="#moeda"/></svg>×07</div>
+</header>
+
+<!-- ===== 1. HERO ===== -->
+<section class="hero" id="inicio">
+  <div class="nuvens">
+    <svg class="nuvem" viewBox="0 0 32 14"><use href="#nuvem"/></svg>
+    <svg class="nuvem" viewBox="0 0 32 14"><use href="#nuvem"/></svg>
+    <svg class="nuvem" viewBox="0 0 32 14"><use href="#nuvem"/></svg>
+  </div>
+  <div class="container duas">
+    <!-- FOTO DO GRUPO: troque a div .foto-vaga por <img src="fotos/grupo.jpg" alt="..."> -->
+    <div class="janela foto-grupo">
+      <div class="janela-topo"><span>foto_do_grupo.jpg</span><div class="botoes"><i>_</i><i>□</i><i>×</i></div></div>
+      <div class="janela-corpo" style="padding:10px">
+        <img class="foto-real" src="imagens/foto-grupo.jpg" alt="Foto do grupo no estande do Mundo SENAI">
+      </div>
+      <svg class="bloco-flutuante" style="top:-70px;right:20px" viewBox="0 0 16 16"><use href="#bloco"/></svg>
+      <svg class="bloco-flutuante" style="top:-70px;right:80px;animation-delay:.3s" viewBox="0 0 16 16"><use href="#bloco"/></svg>
+    </div>
+
+    <div>
+      <h1 class="titulo">MUNDO<br>SENAI<span class="ano">— EDIÇÃO 2026 —</span></h1>
+      <div class="subtitulo">MÁQUINAS VIRTUAIS<small>▶ com Batocera</small></div>
+      <div><span class="curso">Informática para Internet · SENAI Varginha/MG</span></div>
+      <div class="equipe">
+        <h3>JOGADORES SELECIONADOS:</h3>
+        <div class="jogadores">
+          <span class="jogador"><b>E</b>Eduarda</span>
+          <span class="jogador"><b>M</b>Miguel Pereira</span>
+          <span class="jogador"><b>T</b>Túlio</span>
+          <span class="jogador"><b>N</b>Nátaly</span>
+          <span class="jogador"><b>R</b>Ryan</span>
+          <span class="jogador"><b>T</b>Thompson</span>
+          <span class="jogador"><b>G</b>Gabriella</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <svg class="cano" style="right:6%" viewBox="0 0 32 32"><use href="#cano"/></svg>
+  <svg class="cano" style="right:16%;width:60px" viewBox="0 0 32 32"><use href="#cano"/></svg>
+  <svg class="cogumelo" viewBox="0 0 16 16"><use href="#cogumelo"/></svg>
+  <div class="chao"></div>
+</section>
+
+<!-- ===== 2. O QUE É O MUNDO SENAI ===== -->
+<section class="sobre" id="sobre">
+  <div class="container duas">
+    <div class="janela">
+      <div class="janela-topo"><span>mundo_senai.txt — Bloco de Notas</span><div class="botoes"><i>_</i><i>□</i><i>×</i></div></div>
+      <div class="menu-xp"><span><u>A</u>rquivo</span><span><u>E</u>ditar</span><span><u>A</u>juda</span></div>
+      <div class="janela-corpo">
+        <span class="etiqueta">MUNDO 1-1</span>
+        <h2>O que é o Mundo SENAI?</h2>
+        <p>O Mundo SENAI é o dia em que a escola abre as portas para a comunidade. Os estudantes montam estandes e apresentam para os visitantes o que aprenderam nos cursos.</p>
+        <p>Explicar um assunto técnico para quem nunca ouviu falar dele é uma das experiências mais parecidas com o mundo do trabalho. É preciso falar sem siglas soltas, mostrar funcionando e responder perguntas na hora.</p>
+        <ul class="lista-ico">
+          <li>Escola aberta para a comunidade</li>
+          <li>Estudantes apresentam seus projetos</li>
+          <li>Contato direto com os visitantes</li>
+        </ul>
+      </div>
+    </div>
+    <!-- LOGO: troque a div .foto-vaga por <img src="fotos/logo-mundo-senai.png" alt="Logo do Mundo SENAI"> -->
+    <div class="janela logo-vaga" style="transform:rotate(2deg)">
+      <div class="janela-topo"><span>logo.png</span><div class="botoes"><i>×</i></div></div>
+      <div class="janela-corpo" style="padding:10px"><img class="foto-logo" src="imagens/logo-mundo-senai.jpg" alt="Logo do Mundo SENAI"></div>
+      <svg class="bloco-flutuante" style="bottom:-30px;left:-30px;width:60px" viewBox="0 0 16 16"><use href="#estrela"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 3. O QUE APRESENTAMOS ===== -->
+<section class="apresentacao" id="apresentacao">
+  <div class="container duas">
+    <!-- CARROSSEL: troque cada .foto-vaga por <img src="fotos/1.jpg" alt="..."> e edite a legenda -->
+    <div class="janela carrossel">
+      <div class="janela-topo"><span>fotos_do_evento — Visualizador</span><div class="botoes"><i>_</i><i>□</i><i>×</i></div></div>
+      <div class="janela-corpo">
+        <div class="trilho">
+          <div class="slides" id="slides">
+            <figure class="slide"><img class="foto-real" src="imagens/evento-1.jpg" alt="Grupo de apresentação no estande"><figcaption>Foto do nosso grupo de apresentação.</figcaption></figure>
+            <figure class="slide"><img class="foto-real" src="imagens/evento-2.jpg" alt="Demonstração do Batocera no estande"><figcaption>Demonstração do Batocera rodando na máquina virtual.</figcaption></figure>
+            <figure class="slide"><img class="foto-real" src="imagens/evento-3.jpg" alt="Exposição de video games no estande"><figcaption>Exposição de video games.</figcaption></figure>
+            <figure class="slide"><img class="foto-real" src="imagens/evento-4.jpg" alt="Visitantes conhecendo o estande"><figcaption>Visitantes conhecendo o nosso estande.</figcaption></figure>
+            
+          </div>
+        </div>
+        <div class="setas">
+          <button class="seta" id="anterior" aria-label="Foto anterior">◀</button>
+          <div class="pontos" id="pontos"></div>
+          <button class="seta" id="proxima" aria-label="Próxima foto">▶</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="texto">
+      <span class="etiqueta" style="background:var(--xp-azul)">MUNDO 1-2</span>
+      <h2>O que apresentamos</h2>
+      <p style="color:#fff;text-shadow:2px 2px 0 var(--tinta)">Mostramos aos visitantes como um único computador pode rodar outro sistema inteiro dentro dele. Para deixar isso divertido, usamos o Batocera e transformamos a máquina virtual em um videogame retrô.</p>
+      <div class="topicos">
+        <div class="topico"><svg viewBox="0 0 16 16"><use href="#monitor"/></svg><div><strong>MÁQUINA VIRTUAL</strong>Um "computador dentro do computador": um programa que simula um PC completo, separado do sistema principal.</div></div>
+        <div class="topico"><svg viewBox="0 0 16 16"><use href="#controle"/></svg><div><strong>BATOCERA</strong>Um sistema gratuito, feito para jogos retrô, que reúne emuladores de vários consoles antigos em um só lugar.</div></div>
+        <div class="topico"><svg viewBox="0 0 16 16"><use href="#estrela"/></svg><div><strong>NA PRÁTICA</strong>Os visitantes pegaram o controle e jogaram clássicos rodando dentro da máquina virtual, ao vivo no estande.</div></div>
+      </div>
+      <a class="btn-start" href="https://d-miyake.github.io/maquinasvirtuais/" target="_blank" rel="noopener">▶ PRESS START<span class="pisca">_</span></a>
+      <p style="color:#fff;font-size:18px;margin-top:10px;text-shadow:1px 1px 0 var(--tinta)">Abre o site que usamos na apresentação.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 4. COMENTÁRIOS ===== -->
+<section class="comentarios" id="comentarios">
+  <div class="nuvens">
+    <svg class="nuvem" viewBox="0 0 32 14"><use href="#nuvem"/></svg>
+    <svg class="nuvem" viewBox="0 0 32 14"><use href="#nuvem"/></svg>
+  </div>
+  <div class="container">
+    <h2>Placar dos visitantes</h2>
+    <p class="intro">O que as pessoas disseram no estande</p>
+    <div class="cards">
+      <div class="balao">
+        <div class="estrelas">★★★★★</div>
+        <p>"Não sabia que dava para ter um computador dentro do outro. Explicaram de um jeito que até eu entendi!"</p>
+        <div class="quem">— VISITANTE</div>
+      </div>
+      <div class="balao">
+        <div class="estrelas">★★★★★</div>
+        <p>"Joguei Mario de novo depois de anos. Muito legal ver a tecnologia por trás disso."</p>
+        <div class="quem">— VISITANTE</div>
+      </div>
+      <div class="balao">
+        <div class="estrelas">★★★★☆</div>
+        <p>"A demonstração ficou clara e o estande chamou atenção. Só faltou falar um pouco mais devagar."</p>
+        <div class="quem">— PROFESSOR(A)</div>
+      </div>
+    </div>
+    <div class="janela mudaria">
+      <div class="janela-topo"><span>o_que_eu_mudaria.txt</span><div class="botoes"><i>×</i></div></div>
+      <div class="janela-corpo">
+        <p><strong style="font-family:var(--pixel);font-size:11px">CONTINUE?</strong> Na próxima, explicaria o que é uma máquina virtual logo no começo, antes de mostrar o Batocera, e falaria mais devagar na demonstração.</p>
+      </div>
+    </div>
+  </div>
+  <div class="chao"></div>
+</section>
+
+<!-- ===== 5. RODAPÉ ===== -->
+<!-- Para cada pessoa: troque o "#" do href pelo link e o "@usuario" pelo nome de usuário -->
+<footer id="equipe">
+  <div class="container">
+    <h2>Créditos finais</h2>
+    <div class="creditos">
+      <div class="credito"><h3>EDUARDA</h3>
+        <a href="https://instagram.com/megumi.myk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm5.5-3.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>@megumi.myk</a>
+        <a href="https://github.com/d-miyake" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>d-miyake</a>
+      </div>
+      <div class="credito"><h3>MIGUEL PEREIRA</h3>
+        <a href="https://instagram.com/miguel_09pn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm5.5-3.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>@miguel_09pn</a>
+        <a href="https://github.com/M-Pereira2010" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>M-Pereira2010</a>
+      </div>
+      <div class="credito"><h3>TÚLIO</h3>
+        <a href="https://instagram.com/bfr.mendesx" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm5.5-3.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>@bfr.mendesx</a>
+        <a href="https://github.com/tulioom" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>tulioom</a>
+      </div>
+      <div class="credito"><h3>NÁTALY</h3>
+        <a href="https://instagram.com/nataly._souza" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm5.5-3.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>@nataly._souza</a>
+        <a href="https://github.com/AranzaNataly" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>AranzaNataly</a>
+      </div>
+      <div class="credito"><h3>RYAN</h3>
+        <a href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm5.5-3.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>@usuario</a>
+        <a href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>usuario</a>
+      </div>
+      <div class="credito"><h3>THOMPSON</h3>
+        <a href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm5.5-3.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>@usuario</a>
+        <a href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>usuario</a>
+      </div>
+      <div class="credito"><h3>GABRIELLA</h3>
+        <a href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm5.5-3.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>@usuario</a>
+        <a href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>usuario</a>
+      </div>
+    </div>
+    <p class="fim">GAME OVER? NUNCA.<br>Mundo SENAI 2026 · Informática para Internet · SENAI Varginha/MG<br>Feito com HTML, CSS e muitas moedas.</p>
+  </div>
+</footer>
+
+<script>
+/* Carrossel: setas, bolinhas e teclado */
+(function(){
+  var slides=document.getElementById('slides'), total=slides.children.length, atual=0,
+      pontos=document.getElementById('pontos');
+  for(var i=0;i<total;i++){(function(n){var b=document.createElement('button');b.setAttribute('aria-label','Foto '+(n+1));
+    b.onclick=function(){ir(n)};pontos.appendChild(b)})(i)}
+  function ir(n){atual=(n+total)%total;slides.style.transform='translateX(-'+atual*100+'%)';
+    [].forEach.call(pontos.children,function(b,i){b.classList.toggle('ativo',i===atual)})}
+  document.getElementById('anterior').onclick=function(){ir(atual-1)};
+  document.getElementById('proxima').onclick=function(){ir(atual+1)};
+  ir(0);
+})();
+</script>
+</body>
+</html>
